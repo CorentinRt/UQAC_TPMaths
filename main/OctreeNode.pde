@@ -21,10 +21,6 @@ class OctreeNode implements IUpdatable{
         RegisterNodeToUpdatable();
     }
 
-    public void finalize(){
-        UnregisterNodeFromUpdatable();
-    }
-
     void RegisterNodeToUpdatable(){
         updateManager.Register(this);
     }
@@ -120,6 +116,8 @@ class OctreeNode implements IUpdatable{
 
         rigidbodies.clear();
         children.clear();
+
+        UnregisterNodeFromUpdatable();
     }
 
     ArrayList<OctreeNode> GetConcernedNodes(RigidBody rigidbody){
