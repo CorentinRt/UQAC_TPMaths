@@ -31,6 +31,9 @@ class CollisionManager implements IUpdatable{
                 if (colliderA == null || colliderB == null)
                     continue;
 
+                if (colliderA.isTrigger || colliderB.isTrigger)
+                    continue;
+
                 if(!IsColliding(colliderA, colliderB))
                     continue;
 

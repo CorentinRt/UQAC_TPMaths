@@ -21,11 +21,13 @@ class RigidBody extends Particle
     RigidBody(float mass, Vector3D position){
         super(mass, position);
         CreateBoundingVolume();
+        RegisterRigidBodyToOctree();
     }
 
     RigidBody(float mass, Vector3D position, Vector3D linearVelocity){
         super(mass, position, linearVelocity);
         CreateBoundingVolume();
+        RegisterRigidBodyToOctree();
     }
 
     RigidBody(float mass, Vector3D position, Vector3D linearVelocity, Quaternion rotation){
@@ -49,6 +51,18 @@ class RigidBody extends Particle
         this.coefStaticFriction = coefStaticFriction;
     }
 
+    public void finalize(){
+        UnregisterRigidBodyFromOctree();
+    }
+
+    void RegisterRigidBodyToOctree(){
+        octreeCollision.RegisterToOctree(this);
+    }
+
+    void UnregisterRigidBodyFromOctree(){
+        octreeCollision.RegisterToOctree(this);
+    }
+
     void SetBox(float width, float height, float depth){
 
         this.width = width;
@@ -62,7 +76,7 @@ class RigidBody extends Particle
 
     void CreateBoundingVolume(){
         float boundingVolumeRadius = max(this.width, this.height, this.depth) / 2;
-        boundingVolume = new SphereCollider(this, boundingVolumeRadius);
+        boundingVolume = new SphereCollider(this, boundingVolumeRadius, true);
     }
 
     void SetRotation(Quaternion newRotation){

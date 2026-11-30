@@ -14,9 +14,14 @@ class UpdateManager
 
   void UpdateAll(float deltaTime)
   {
-    for (IUpdatable obj : updatables)
-    {
-      obj.Update(deltaTime);
+    for (int i = 0; i < updatables.size(); ++i){
+
+      IUpdatable updatable = updatables.get(i);
+
+      if (updatable == null)
+        continue;
+
+      updatable.Update(deltaTime);
     }
   }
 }

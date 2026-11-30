@@ -16,6 +16,9 @@ QuaternionUnitTests QuaternionTests = new QuaternionUnitTests();
 // ----- Update ----- //
 UpdateManager updateManager = new UpdateManager();
 
+// ----- Octree  ----- //
+OctreeCollision octreeCollision = new OctreeCollision(new Vector3D(-20, -20, -20), new Vector3D(20, 20, 20), 10);
+
 // ----- Physics ----- //
 PhysicsEngine physicsEngine = new PhysicsEngine();
 PhysicsIntegrationSelector integrationSelector;
@@ -115,6 +118,7 @@ void setup()
   updateManager.Register(integrationSelector);
   updateManager.Register(collisionManager);
   updateManager.Register(projectileLauncher);
+  updateManager.Register(octreeCollision);
   
   // GameManager
   gameManager = new GameManager(font);
@@ -139,7 +143,7 @@ void setup()
   float corridorLength = 500;
 
   corridor = new Corridor(0, corridorHeight / 2, 0, corridorWidth, corridorHeight, corridorLength, wallTex, floorTex, ceilTex);
-  updateManager.Register(corridor);
+  //updateManager.Register(corridor);
 
   //Sliders
   massOffsetSlider = new VectorSlider(5, height - 650, width / 4, 20, 35, "Mass Offset", color(255, 93, 93), color(255, 170, 170), color(255, 60, 60));

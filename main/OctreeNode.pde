@@ -1,10 +1,10 @@
-class OctreeNode{
+class OctreeNode implements IUpdatable{
 
     ArrayList<OctreeNode> children = new ArrayList<OctreeNode>();
     Vector3D minCoordinates = new Vector3D();
     Vector3D maxCoordinates = new Vector3D();
 
-    ArrayList<SphereCollider> colliders = new ArrayList<SphereCollider>();
+    ArrayList<RigidBody> rigidbodies = new ArrayList<RigidBody>();
 
     int currentDepth = 0;
     int maxDepth = 5;
@@ -17,40 +17,83 @@ class OctreeNode{
 
         this.currentDepth = currentDepth;
         this.maxDepth = maxDepth;
+
+        RegisterNodeToUpdatable();
+    }
+
+    public void finalize(){
+        UnregisterNodeFromUpdatable();
+    }
+
+    void RegisterNodeToUpdatable(){
+        updateManager.Register(this);
+    }
+
+    void UnregisterNodeFromUpdatable(){
+        updateManager.Unregister(this);
     }
 
     boolean IsLeaf(){
         return children == null || children.size() <= 0;
     }
 
-    void InsertChild(SphereCollider collider){
+    void InsertChild(RigidBody rigidbody){
         if (IsLeaf()){
-            colliders.add(collider);
+            rigidbodies.add(rigidbody);
 
-            if (colliders.size() > COLLIDERS_PER_NODE){
+            if (currentDepth < maxDepth && rigidbodies.size() > COLLIDERS_PER_NODE){
                 SubdivideNode();
             }
         }
         else{
-            SendColliderToConcernedNodes(collider);
+            SendColliderToConcernedNodes(rigidbody);
         }
     }
 
     void SubdivideNode(){
-        children = new ArrayList<OctreeNode>(8);
+        children = new ArrayList<OctreeNode>();
 
-        for (int i = 0; i < colliders.size(); ++i){
-            SphereCollider collider = colliders.get(i);
+        Vector3D size = maxCoordinates.Substract(minCoordinates).MultiplyByScalar(0.5f);
 
-            if (collider == null)
+        OctreeNode node1 = new OctreeNode(minCoordinates, minCoordinates.Add(size), maxDepth, currentDepth + 1);
+        Vector3D tempVector = minCoordinates.Add(new Vector3D(size.x, 0, 0));
+        OctreeNode node2 = new OctreeNode(tempVector, tempVector.Add(size), maxDepth, currentDepth + 1);
+        tempVector = minCoordinates.Add(new Vector3D(0, size.y, 0));
+        OctreeNode node3 = new OctreeNode(tempVector, tempVector.Add(size), maxDepth, currentDepth + 1);
+        tempVector = minCoordinates.Add(new Vector3D(size.x, 0, 0));
+        OctreeNode node4 = new OctreeNode(tempVector, tempVector.Add(size), maxDepth, currentDepth + 1);
+        
+        tempVector = minCoordinates.Add(new Vector3D(size.x, size.y, 0));
+        OctreeNode node5 = new OctreeNode(tempVector, tempVector.Add(size), maxDepth, currentDepth + 1);
+        tempVector = minCoordinates.Add(new Vector3D(0, size.y, size.z));
+        OctreeNode node6 = new OctreeNode(tempVector, tempVector.Add(size), maxDepth, currentDepth + 1);
+        tempVector = minCoordinates.Add(new Vector3D(size.x, 0, size.z));
+        OctreeNode node7 = new OctreeNode(tempVector, tempVector.Add(size), maxDepth, currentDepth + 1);
+        OctreeNode node8 = new OctreeNode(minCoordinates.Add(size), minCoordinates.Add(size.MultiplyByScalar(2f)), maxDepth, currentDepth + 1);
+
+        children.add(node1);
+        children.add(node2);
+        children.add(node3);
+        children.add(node4);
+        children.add(node5);
+        children.add(node6);
+        children.add(node7);
+        children.add(node8);
+
+        for (int i = 0; i < rigidbodies.size(); ++i){
+            RigidBody rigidbody = rigidbodies.get(i);
+
+            if (rigidbody == null)
                 continue;
 
-            SendColliderToConcernedNodes(collider);
+            SendColliderToConcernedNodes(rigidbody);
         }
+
+        rigidbodies.clear();
     }
 
-    void SendColliderToConcernedNodes(SphereCollider collider){
-        ArrayList<OctreeNode> concernedNodes = GetConcernedNodes(collider);
+    void SendColliderToConcernedNodes(RigidBody rigidbody){
+        ArrayList<OctreeNode> concernedNodes = GetConcernedNodes(rigidbody);
 
         for (int i = 0; i < concernedNodes.size(); ++i){
             OctreeNode node = concernedNodes.get(i);
@@ -58,32 +101,65 @@ class OctreeNode{
             if (node == null)
                 continue;
 
-            node.InsertChild(collider);
+            node.InsertChild(rigidbody);
         }
     }
 
     void ClearChildren(){
+        if (children == null || children.size() <= 0)
+            return;
+
+        for (int i = 0; i < children.size(); ++i){
+            OctreeNode node = children.get(i);
+
+            if (node == null)
+                continue;
+
+            node.ClearChildren();
+        }
+
+        rigidbodies.clear();
         children.clear();
     }
 
-    ArrayList<OctreeNode> GetConcernedNodes(SphereCollider collider){
+    ArrayList<OctreeNode> GetConcernedNodes(RigidBody rigidbody){
         ArrayList<OctreeNode> resultNodes = new ArrayList<OctreeNode>();
 
-        if (children == null || collider == null)
+        if (children == null || rigidbody == null)
             return null;
 
         for (int i = 0; i < children.size(); ++i){
             OctreeNode currentNode = children.get(i);
 
-            if (collider.owner.position.x < currentNode.minCoordinates.x || collider.owner.position.y < currentNode.minCoordinates.y)
+            if ((rigidbody.position.x - rigidbody.boundingVolume.radius) < currentNode.minCoordinates.x || (rigidbody.position.y - rigidbody.boundingVolume.radius) < currentNode.minCoordinates.y)
                 continue;
 
-            if (collider.owner.position.x > currentNode.maxCoordinates.x || collider.owner.position.y > currentNode.maxCoordinates.y)
+            if ((rigidbody.position.x - rigidbody.boundingVolume.radius) > currentNode.maxCoordinates.x || (rigidbody.position.y - rigidbody.boundingVolume.radius) > currentNode.maxCoordinates.y)
                 continue;
 
             resultNodes.add(currentNode);
         }
 
         return resultNodes;
+    }
+
+    void Update(float deltaTime){
+
+        Vector3D center = new Vector3D(maxCoordinates.Add(minCoordinates)).MultiplyByScalar(0.5f);
+
+        Draw(center, maxCoordinates.x - minCoordinates.x);
+    }
+
+    void Draw(Vector3D positionToDraw, float size){
+        pushMatrix();
+        stroke(4);
+
+        noFill();
+
+        translate((positionToDraw.x) * pixelsPerMeter, (positionToDraw.y) * pixelsPerMeter, (positionToDraw.z) * pixelsPerMeter);
+
+        box(size * pixelsPerMeter, size * pixelsPerMeter, size * pixelsPerMeter);
+
+        popMatrix();
     }
 }
