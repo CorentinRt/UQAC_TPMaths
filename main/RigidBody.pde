@@ -16,13 +16,16 @@ class RigidBody extends Particle
     
     Vector3D massOffset = new Vector3D();
 
+    SphereCollider boundingVolume;
+
     RigidBody(float mass, Vector3D position){
         super(mass, position);
-        RegisterToManagers();
+        CreateBoundingVolume();
     }
 
     RigidBody(float mass, Vector3D position, Vector3D linearVelocity){
         super(mass, position, linearVelocity);
+        CreateBoundingVolume();
     }
 
     RigidBody(float mass, Vector3D position, Vector3D linearVelocity, Quaternion rotation){
@@ -53,6 +56,13 @@ class RigidBody extends Particle
         this.depth = depth;
 
         this.radius = width/10;
+
+        CreateBoundingVolume();
+    }
+
+    void CreateBoundingVolume(){
+        float boundingVolumeRadius = max(this.width, this.height, this.depth) / 2;
+        boundingVolume = new SphereCollider(this, boundingVolumeRadius);
     }
 
     void SetRotation(Quaternion newRotation){
