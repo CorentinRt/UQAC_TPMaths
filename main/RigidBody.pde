@@ -77,7 +77,7 @@ class RigidBody extends Particle
     }
 
     void CreateBoundingVolume(){
-        float boundingVolumeRadius = sqrt(width * width + height * height + depth * depth) / 2f;
+        float boundingVolumeRadius = 0.5f * sqrt(width * width + height * height + depth * depth);
         boundingVolume = new SphereCollider(this, boundingVolumeRadius, true);
     }
 
