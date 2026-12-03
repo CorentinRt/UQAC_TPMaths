@@ -102,6 +102,8 @@ class OctreeNode implements IUpdatable{
     }
 
     void ClearChildren(){
+        UnregisterNodeFromUpdatable();
+
         if (children == null || children.size() <= 0)
             return;
 
@@ -116,8 +118,6 @@ class OctreeNode implements IUpdatable{
 
         rigidbodies.clear();
         children.clear();
-
-        UnregisterNodeFromUpdatable();
     }
 
     ArrayList<OctreeNode> GetConcernedNodes(RigidBody rigidbody){
@@ -129,16 +129,27 @@ class OctreeNode implements IUpdatable{
         for (int i = 0; i < children.size(); ++i){
             OctreeNode currentNode = children.get(i);
 
-            if ((rigidbody.position.x - rigidbody.boundingVolume.radius) < currentNode.minCoordinates.x || (rigidbody.position.y - rigidbody.boundingVolume.radius) < currentNode.minCoordinates.y)
-                continue;
-
-            if ((rigidbody.position.x - rigidbody.boundingVolume.radius) > currentNode.maxCoordinates.x || (rigidbody.position.y - rigidbody.boundingVolume.radius) > currentNode.maxCoordinates.y)
-                continue;
-
-            resultNodes.add(currentNode);
+            if (DoesBoundingVolumeIntersectNode(rigidbody, currentNode))
+                resultNodes.add(currentNode);
         }
 
         return resultNodes;
+    }
+
+    boolean DoesBoundingVolumeIntersectNode(RigidBody rb, OctreeNode node){
+        float radius = rb.boundingVolume.radius;
+
+            Vector3D min = rb.position.Substract(new Vector3D(radius, radius, radius));
+
+        Vector3D max = rb.position.Add(new Vector3D(radius, radius, radius));
+
+        if (min.x <= node.maxCoordinates.x && max.x >= node.minCoordinates.x 
+            && min.y <= node.maxCoordinates.y && max.y >= node.minCoordinates.y 
+            && min.z <= node.maxCoordinates.z && max.z >= node.minCoordinates.z
+        )
+            return true;
+
+        return false;
     }
 
     void Update(float deltaTime){
