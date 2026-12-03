@@ -1,4 +1,4 @@
-class OctreeNode implements IUpdatable{
+class OctreeNode{
 
     ArrayList<OctreeNode> children = new ArrayList<OctreeNode>();
     Vector3D minCoordinates = new Vector3D();
@@ -17,16 +17,6 @@ class OctreeNode implements IUpdatable{
 
         this.currentDepth = currentDepth;
         this.maxDepth = maxDepth;
-
-        RegisterNodeToUpdatable();
-    }
-
-    void RegisterNodeToUpdatable(){
-        updateManager.Register(this);
-    }
-
-    void UnregisterNodeFromUpdatable(){
-        updateManager.Unregister(this);
     }
 
     boolean IsLeaf(){
@@ -51,21 +41,31 @@ class OctreeNode implements IUpdatable{
 
         Vector3D size = maxCoordinates.Substract(minCoordinates).MultiplyByScalar(0.5f);
 
-        OctreeNode node1 = new OctreeNode(minCoordinates, minCoordinates.Add(size), maxDepth, currentDepth + 1);
-        Vector3D tempVector = minCoordinates.Add(new Vector3D(size.x, 0, 0));
+        Vector3D tempVector;
+
+        tempVector = minCoordinates;
+        OctreeNode node1 = new OctreeNode(tempVector, tempVector.Add(size), maxDepth, currentDepth + 1);
+
+        tempVector = minCoordinates.Add(new Vector3D(size.x, 0, 0));
         OctreeNode node2 = new OctreeNode(tempVector, tempVector.Add(size), maxDepth, currentDepth + 1);
+
         tempVector = minCoordinates.Add(new Vector3D(0, size.y, 0));
         OctreeNode node3 = new OctreeNode(tempVector, tempVector.Add(size), maxDepth, currentDepth + 1);
-        tempVector = minCoordinates.Add(new Vector3D(size.x, 0, 0));
-        OctreeNode node4 = new OctreeNode(tempVector, tempVector.Add(size), maxDepth, currentDepth + 1);
-        
+
         tempVector = minCoordinates.Add(new Vector3D(size.x, size.y, 0));
+        OctreeNode node4 = new OctreeNode( tempVector, tempVector.Add(size), maxDepth, currentDepth + 1);
+
+        tempVector = minCoordinates.Add(new Vector3D(0, 0, size.z));
         OctreeNode node5 = new OctreeNode(tempVector, tempVector.Add(size), maxDepth, currentDepth + 1);
-        tempVector = minCoordinates.Add(new Vector3D(0, size.y, size.z));
-        OctreeNode node6 = new OctreeNode(tempVector, tempVector.Add(size), maxDepth, currentDepth + 1);
+
         tempVector = minCoordinates.Add(new Vector3D(size.x, 0, size.z));
+        OctreeNode node6 = new OctreeNode(tempVector, tempVector.Add(size), maxDepth, currentDepth + 1);
+
+        tempVector = minCoordinates.Add(new Vector3D(0, size.y, size.z));
         OctreeNode node7 = new OctreeNode(tempVector, tempVector.Add(size), maxDepth, currentDepth + 1);
-        OctreeNode node8 = new OctreeNode(minCoordinates.Add(size), minCoordinates.Add(size.MultiplyByScalar(2f)), maxDepth, currentDepth + 1);
+
+        tempVector = minCoordinates.Add(size);
+        OctreeNode node8 = new OctreeNode(tempVector, tempVector.Add(size), maxDepth, currentDepth + 1);
 
         children.add(node1);
         children.add(node2);
@@ -102,8 +102,6 @@ class OctreeNode implements IUpdatable{
     }
 
     void ClearChildren(){
-        UnregisterNodeFromUpdatable();
-
         if (children == null || children.size() <= 0)
             return;
 
@@ -123,8 +121,8 @@ class OctreeNode implements IUpdatable{
     ArrayList<OctreeNode> GetConcernedNodes(RigidBody rigidbody){
         ArrayList<OctreeNode> resultNodes = new ArrayList<OctreeNode>();
 
-        if (children == null || rigidbody == null)
-            return null;
+        if (IsLeaf() || rigidbody == null)
+            return resultNodes;
 
         for (int i = 0; i < children.size(); ++i){
             OctreeNode currentNode = children.get(i);
@@ -139,7 +137,7 @@ class OctreeNode implements IUpdatable{
     boolean DoesBoundingVolumeIntersectNode(RigidBody rb, OctreeNode node){
         float radius = rb.boundingVolume.radius;
 
-            Vector3D min = rb.position.Substract(new Vector3D(radius, radius, radius));
+        Vector3D min = rb.position.Substract(new Vector3D(radius, radius, radius));
 
         Vector3D max = rb.position.Add(new Vector3D(radius, radius, radius));
 
@@ -152,23 +150,37 @@ class OctreeNode implements IUpdatable{
         return false;
     }
 
-    void Update(float deltaTime){
+    void Draw(){
+        float sizeX = maxCoordinates.x - minCoordinates.x;
+        float sizeY = maxCoordinates.y - minCoordinates.y;
+        float sizeZ = maxCoordinates.z - minCoordinates.z;
 
-        Vector3D center = new Vector3D(maxCoordinates.Add(minCoordinates)).MultiplyByScalar(0.5f);
+        float centerX = (maxCoordinates.x + minCoordinates.x) * 0.5f;
+        float centerY = (maxCoordinates.y + minCoordinates.y) * 0.5f;
+        float centerZ = (maxCoordinates.z + minCoordinates.z) * 0.5f;
 
-        Draw(center, maxCoordinates.x - minCoordinates.x);
-    }
 
-    void Draw(Vector3D positionToDraw, float size){
         pushMatrix();
         stroke(4);
 
         noFill();
 
-        translate((positionToDraw.x) * pixelsPerMeter, (positionToDraw.y) * pixelsPerMeter, (positionToDraw.z) * pixelsPerMeter);
+        translate(centerX * pixelsPerMeter, centerY * pixelsPerMeter, centerZ * pixelsPerMeter);
 
-        box(size * pixelsPerMeter, size * pixelsPerMeter, size * pixelsPerMeter);
+        box(sizeX * pixelsPerMeter, sizeY * pixelsPerMeter, sizeZ * pixelsPerMeter);
 
         popMatrix();
+
+        if (!IsLeaf()) {
+
+            for (int i = 0; i < children.size(); ++i) {
+
+                OctreeNode node = children.get(i);
+
+                if (node != null){
+                    node.Draw();
+                }
+            }
+        }
     }
 }

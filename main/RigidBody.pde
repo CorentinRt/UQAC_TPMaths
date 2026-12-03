@@ -60,7 +60,7 @@ class RigidBody extends Particle
     }
 
     void UnregisterRigidBodyFromOctree(){
-        octreeCollision.RegisterToOctree(this);
+        octreeCollision.UnregisterRigidBodyFromOctree(this);
     }
 
     void SetBox(float width, float height, float depth){
@@ -75,7 +75,7 @@ class RigidBody extends Particle
     }
 
     void CreateBoundingVolume(){
-        float boundingVolumeRadius = max(this.width, this.height, this.depth) / 2;
+        float boundingVolumeRadius = sqrt(width * width + height * height + depth * depth) / 2f;
         boundingVolume = new SphereCollider(this, boundingVolumeRadius, true);
     }
 

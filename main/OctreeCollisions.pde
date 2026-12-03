@@ -2,24 +2,29 @@ class OctreeCollision implements IUpdatable{
 
     OctreeNode rootNode;
 
+    Vector3D origin = new Vector3D();
     Vector3D minCoordinates = new Vector3D();
     Vector3D maxCoordinates = new Vector3D();
 
-    int maxDepth = 2;
+    int maxDepth = 3;
 
     ArrayList<RigidBody> allRigidbodies = new ArrayList<RigidBody>();
 
-    OctreeCollision(Vector3D minCoordinates, Vector3D maxCoordinates, int maxDepth){
+    OctreeCollision(Vector3D origin, Vector3D minCoordinates, Vector3D maxCoordinates, int maxDepth){
+        this.origin = origin;
         this.minCoordinates = minCoordinates;
         this.maxCoordinates = maxCoordinates;
 
-        rootNode = new OctreeNode(minCoordinates, maxCoordinates, maxDepth, 0);
+        rootNode = new OctreeNode(origin.Add(minCoordinates), origin.Add(maxCoordinates), maxDepth, 0);
 
         this.maxDepth = maxDepth;
     }
 
     void UpdateOctree(ArrayList<RigidBody> rigidbodies){
         if (rigidbodies == null)
+            return;
+
+        if (rootNode == null)
             return;
 
         for (int i = 0; i < rigidbodies.size(); ++i){
@@ -29,15 +34,29 @@ class OctreeCollision implements IUpdatable{
             if (rigidbody == null)
                 continue;
 
-            rootNode.InsertChild(rigidbody);
+            if (rootNode.DoesBoundingVolumeIntersectNode(rigidbody, rootNode)){
+                rootNode.InsertChild(rigidbody);
+            }
         }
+
+        rootNode.Draw();
     }
 
     void RegisterToOctree(RigidBody rigidbody){
         if (rigidbody == null)
             return;
 
+        if (allRigidbodies.contains(rigidbody))
+            return;
+            
         allRigidbodies.add(rigidbody);
+    }
+
+    void UnregisterRigidBodyFromOctree(RigidBody rigidbody){
+        if (rigidbody == null)
+            return;
+
+        allRigidbodies.remove(rigidbody);
     }
 
     void RegisterFromOctree(RigidBody rigidbody){
@@ -53,7 +72,7 @@ class OctreeCollision implements IUpdatable{
             rootNode.ClearChildren();
         }
 
-        rootNode = new OctreeNode(minCoordinates, maxCoordinates, maxDepth, 0);
+        rootNode = new OctreeNode(origin.Add(minCoordinates), origin.Add(maxCoordinates), maxDepth, 0);
         UpdateOctree(allRigidbodies);
     }
 }
