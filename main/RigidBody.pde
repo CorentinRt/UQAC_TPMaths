@@ -51,10 +51,12 @@ class RigidBody extends Particle
         this.coefStaticFriction = coefStaticFriction;
     }
 
-    public void finalize(){
+    void DestroyParticle(){
+        super.DestroyParticle();
+
         UnregisterRigidBodyFromOctree();
     }
-
+    
     void RegisterRigidBodyToOctree(){
         octreeCollision.RegisterToOctree(this);
     }
