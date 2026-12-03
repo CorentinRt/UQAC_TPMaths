@@ -23,4 +23,14 @@ class SphereCollider {
     void SetRadius(float radius){
         this.radius = radius;
     }
-}
+
+    void Draw(color c){
+
+        pushMatrix();
+        noStroke();
+        fill(c);
+        translate(owner.position.x * pixelsPerMeter, owner.position.y * pixelsPerMeter, owner.position.z * pixelsPerMeter);
+        sphere(radius * pixelsPerMeter);
+        popMatrix(); //Reset translation for futur Draws
+    }
+}   
