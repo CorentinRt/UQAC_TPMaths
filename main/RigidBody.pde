@@ -236,38 +236,72 @@ class RigidBody extends Particle
 
     boolean CollidesWithSphere(Vector3D center, float sphereRadius)
     {
-    Matrix3x3 R = ComputeRotationMatrix(rotation);
+        Matrix3x3 R = ComputeRotationMatrix(rotation);
 
-    //centre reel de la boîte
-    Vector3D rotatedOffset = Vector3D.MultiplyByMatrix(R, massOffset);
-    float cx = position.x - rotatedOffset.x;
-    float cy = position.y - rotatedOffset.y;
-    float cz = position.z - rotatedOffset.z;
+        //centre reel de la boîte
+        Vector3D rotatedOffset = Vector3D.MultiplyByMatrix(R, massOffset);
+        float cx = position.x - rotatedOffset.x;
+        float cy = position.y - rotatedOffset.y;
+        float cz = position.z - rotatedOffset.z;
 
-    //centre boite
-    float dx = center.x - cx;
-    float dy = center.y - cy;
-    float dz = center.z - cz;
+        //centre boite
+        float dx = center.x - cx;
+        float dy = center.y - cy;
+        float dz = center.z - cz;
 
-    //axe local to world
-    Vector3D ax = Vector3D.MultiplyByMatrix(R, new Vector3D(1, 0, 0));
-    Vector3D ay = Vector3D.MultiplyByMatrix(R, new Vector3D(0, 1, 0));
-    Vector3D az = Vector3D.MultiplyByMatrix(R, new Vector3D(0, 0, 1));
+        //axe local to world
+        Vector3D ax = Vector3D.MultiplyByMatrix(R, new Vector3D(1, 0, 0));
+        Vector3D ay = Vector3D.MultiplyByMatrix(R, new Vector3D(0, 1, 0));
+        Vector3D az = Vector3D.MultiplyByMatrix(R, new Vector3D(0, 0, 1));
 
-    //sphere in box
-    float lx = dx*ax.x + dy*ax.y + dz*ax.z;
-    float ly = dx*ay.x + dy*ay.y + dz*ay.z;
-    float lz = dx*az.x + dy*az.y + dz*az.z;
+        //sphere in box
+        float lx = dx*ax.x + dy*ax.y + dz*ax.z;
+        float ly = dx*ay.x + dy*ay.y + dz*ay.z;
+        float lz = dx*az.x + dy*az.y + dz*az.z;
 
-    //point de la boite + proche de la sphere
-    float px = constrain(lx, -width  / 2, width  / 2);
-    float py = constrain(ly, -height / 2, height / 2);
-    float pz = constrain(lz, -depth  / 2, depth  / 2);
+        //point de la boite + proche de la sphere
+        float px = constrain(lx, -width  / 2, width  / 2);
+        float py = constrain(ly, -height / 2, height / 2);
+        float pz = constrain(lz, -depth  / 2, depth  / 2);
 
-    float ex = lx - px;
-    float ey = ly - py;
-    float ez = lz - pz;
+        float ex = lx - px;
+        float ey = ly - py;
+        float ez = lz - pz;
 
-    return ex*ex + ey*ey + ez*ez <= sphereRadius * sphereRadius;
+        return ex*ex + ey*ey + ez*ez <= sphereRadius * sphereRadius;
     }
+
+    ArrayList<Vector3D> GetVertices(){
+        ArrayList<Vector3D> vertices = new ArrayList<Vector3D>();
+
+        Vector3D geometricCenter = position.Substract(massOffset);
+        float halfW = width * 0.5f;
+        float halfH = height * 0.5f;
+        float halfD = depth * 0.5f;
+        Vector3D vertex1 = geometricCenter.Substract(new Vector3D(halfH, halfW, halfD));
+        vertices.add(vertex1);
+        Vector3D vertex2 = geometricCenter.Substract(new Vector3D(-halfH, halfW, halfD));
+        vertices.add(vertex2);
+        Vector3D vertex3 = geometricCenter.Substract(new Vector3D(halfH, -halfW, halfD));
+        vertices.add(vertex3);
+        Vector3D vertex4 = geometricCenter.Substract(new Vector3D(halfH, halfW, -halfD));
+        vertices.add(vertex4);
+        Vector3D vertex5 = geometricCenter.Substract(new Vector3D(-halfH, -halfW, halfD));
+        vertices.add(vertex5);
+        Vector3D vertex6 = geometricCenter.Substract(new Vector3D(halfH, -halfW, -halfD));
+        vertices.add(vertex6);
+        Vector3D vertex7 = geometricCenter.Substract(new Vector3D(-halfH, halfW, -halfD));
+        vertices.add(vertex7);
+        Vector3D vertex8 = geometricCenter.Substract(new Vector3D(-halfH, -halfW, -halfD));
+        vertices.add(vertex8);
+
+        for (int i = 0; i < vertices.size() ; ++i)
+        {
+            vertices.set(i, vertices.get(i).MultiplyByMatrix(rotationMatrix));
+        }
+
+        return vertices;
+    }
+
+
 }
