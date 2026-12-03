@@ -131,6 +131,8 @@ class RigidBody extends Particle
         box(width * pixelsPerMeter, height * pixelsPerMeter, depth * pixelsPerMeter);
 
         popMatrix();
+        
+        boundingVolume.Draw(color(255,0,0));
     }
 
     Vector3D ComputeAngularAcceleration(){
