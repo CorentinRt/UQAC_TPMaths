@@ -234,6 +234,7 @@ void draw()
     //Check Octree
     ArrayList<OctreeNode> leaves = octreeCollision.rootNode.GetLeaf();
     ArrayList<RigidBodyPair> candidatePairs = new ArrayList<RigidBodyPair>();
+
     for (OctreeNode node : leaves){
       ArrayList<RigidBody> rigidbodies = node.rigidbodies;
       for (int i = 0; i< rigidbodies.size(); i++){
@@ -245,8 +246,8 @@ void draw()
         }
       }
     }
+    
     println("Paires candidates : " + candidatePairs.size());
-
     for (RigidBodyPair pair : candidatePairs)
     {
       println(inGameRigidBodies.indexOf(pair.a) + " <-> " + inGameRigidBodies.indexOf(pair.b));

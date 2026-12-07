@@ -26,12 +26,14 @@ class OctreeNode{
     ArrayList<OctreeNode> GetLeaf(){
         ArrayList<OctreeNode> newList = new ArrayList<OctreeNode>();
 
-        if (!this.IsLeaf()){
-            newList.addAll(this.GetLeaf());
+        if (this.IsLeaf()){
+            newList.add(this); 
             return newList;
         }
+        for (OctreeNode child : children){
+            newList.addAll(child.GetLeaf());
+        }
 
-        newList.add(this);
         return newList;
     }
 
