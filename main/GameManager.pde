@@ -62,6 +62,9 @@ class GameManager
     gameTimer.Start();
 
     for (RigidBody rb : inGameRigidBodies){
+      if (rb.isPersistent)
+        continue;
+        
         rb.DestroyParticle();
     }
     inGameRigidBodies.clear();

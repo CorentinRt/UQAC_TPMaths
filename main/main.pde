@@ -109,8 +109,8 @@ void setup()
 
   rbTest.rigidBodyColor = ballDefaultStats.drawOldPositionColor;
   rbTest.angularDamping = ballDefaultStats.angularDamping;
-  inGameProjectiles.add(rbTest);
   inGameRigidBodies.add(rbTest);
+  rbTest.SetPersistent(true);
   
   // Font
   font = createFont("Calibri Bold", 64, true); // true = anti-aliasing, 64 = max size
@@ -198,8 +198,6 @@ void draw()
   float deltaTime = (millis() - lastFrameUpdate) / 1000.0;
   lastFrameUpdate = millis();
 
-  rbTest.Draw();
-  
   if (isFirstFrame)
   {
     isFirstFrame = false;

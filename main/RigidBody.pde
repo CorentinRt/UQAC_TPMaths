@@ -18,6 +18,8 @@ class RigidBody extends Particle
 
     SphereCollider boundingVolume;
 
+    boolean isPersistent = false;
+
     RigidBody(float mass, Vector3D position){
         super(mass, position);
         CreateBoundingVolume();
@@ -63,6 +65,10 @@ class RigidBody extends Particle
 
     void UnregisterRigidBodyFromOctree(){
         octreeCollision.UnregisterRigidBodyFromOctree(this);
+    }
+
+    void SetPersistent(boolean isPersistent){
+        this.isPersistent = isPersistent;
     }
 
     void SetBox(float width, float height, float depth){
