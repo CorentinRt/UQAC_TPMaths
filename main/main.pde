@@ -231,6 +231,27 @@ void draw()
     // UpdateManager
     updateManager.UpdateAll(deltaTime);
 
+    //Check Octree
+    ArrayList<OctreeNode> leaves = octreeCollision.rootNode.GetLeaf();
+    ArrayList<RigidBodyPair> candidatePairs = new ArrayList<RigidBodyPair>();
+    for (OctreeNode node : leaves){
+      ArrayList<RigidBody> rigidbodies = node.rigidbodies;
+      for (int i = 0; i< rigidbodies.size(); i++){
+        for (int j =  i + 1; j < rigidbodies.size(); j++){
+          if(j < rigidbodies.size()){
+            boolean equal = rigidbodies.get(i).boundingVolume.Intersects(rigidbodies.get(j).boundingVolume);
+            if (equal) candidatePairs.add(new RigidBodyPair(rigidbodies.get(i), rigidbodies.get(j)));
+          }
+        }
+      }
+    }
+    println("Paires candidates : " + candidatePairs.size());
+
+    for (RigidBodyPair pair : candidatePairs)
+    {
+      println(inGameRigidBodies.indexOf(pair.a) + " <-> " + inGameRigidBodies.indexOf(pair.b));
+    }
+
     // Targets
     targetManager.CheckCollisions(inGameProjectiles);
     targetManager.DrawAll();
@@ -357,4 +378,10 @@ void LaunchRigidBody(Vector3D startPos, Vector3D direction, float speed)
   rb.SetBox(10f, 10f, 10f);
   inGameRigidBodies.add(rb);
   rb.AddForceAtPosition(new Vector3D(0,0,-10000), offset);
+}
+
+class RigidBodyPair
+{
+  RigidBody a, b;
+  RigidBodyPair(RigidBody a, RigidBody b) { this.a = a; this.b = b; }
 }

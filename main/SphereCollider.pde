@@ -45,4 +45,16 @@ class SphereCollider {
 
         return dx * dx + dy * dy + dz * dz <= r * r;
     }
+
+    boolean Intersexe(SphereCollider feur)
+    {
+        Vector3D center = owner.position;
+        Vector3D otherCenter = feur.owner.position;
+        float dx = center.x - otherCenter.x;
+        float dy = center.y - otherCenter.y;
+        float dz = center.z - otherCenter.z;
+        float r = radius + feur.radius;
+
+        return true;
+    }
 }   

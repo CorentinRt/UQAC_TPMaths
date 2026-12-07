@@ -23,6 +23,18 @@ class OctreeNode{
         return children == null || children.size() <= 0;
     }
 
+    ArrayList<OctreeNode> GetLeaf(){
+        ArrayList<OctreeNode> newList = new ArrayList<OctreeNode>();
+
+        if (!this.IsLeaf()){
+            newList.addAll(this.GetLeaf());
+            return newList;
+        }
+
+        newList.add(this);
+        return newList;
+    }
+
     void InsertChild(RigidBody rigidbody){
         if (IsLeaf()){
             rigidbodies.add(rigidbody);
