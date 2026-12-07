@@ -164,6 +164,7 @@ class RigidBody extends Particle
     }
 
     void Update(float deltaTime){
+        super.Update(deltaTime);
         Draw();
     }
 

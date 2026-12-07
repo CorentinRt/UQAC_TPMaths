@@ -78,7 +78,7 @@ SoundFile musicSound;
 SoundFile shootSound;
 
 // TESSSSSST
-RigidBody rbTest = new RigidBody(INFINITE_MASS, new Vector3D(100,100,100));
+RigidBody rbTest = new RigidBody(ballDefaultStats.mass, new Vector3D(2, -15, 1), new Vector3D(0,0,0), new Quaternion(),  new Vector3D(0,0,0),  new Vector3D(0,0,0), ballDefaultStats.coefStaticFriction, ballDefaultStats.coefCineticFriction);
 
 // ----- Fullscreen ----- //
 static 
@@ -103,7 +103,13 @@ void setup()
   lastFrameUpdate = millis();
 
   //Test
-  rbTest.SetBox(10,10,10);
+  rbTest.SetBox(ballDefaultStats.width * 3, ballDefaultStats.height * 3, ballDefaultStats.depth * 3);
+  rbTest.eulerColor = ballDefaultStats.eulerColor;
+  rbTest.verletColor = ballDefaultStats.verletColor;
+
+  rbTest.rigidBodyColor = ballDefaultStats.drawOldPositionColor;
+  rbTest.angularDamping = ballDefaultStats.angularDamping;
+  inGameProjectiles.add(rbTest);
   inGameRigidBodies.add(rbTest);
   
   // Font
@@ -191,6 +197,8 @@ void draw()
   //Delta time
   float deltaTime = (millis() - lastFrameUpdate) / 1000.0;
   lastFrameUpdate = millis();
+
+  rbTest.Draw();
   
   if (isFirstFrame)
   {
@@ -237,7 +245,7 @@ void draw()
   }
   
   // Remove projectiles outside of screen on x positive and y positive (doesn't remove balls falling down back on screen)
-  RemoveOutsideProjectiles();
+  //RemoveOutsideProjectiles();
 
   //Update Values according to Slider :
 
