@@ -94,7 +94,7 @@ public class ProjectileLauncher implements IUpdatable
     }
   }
   
-  public Particle LaunchProjectile(Vector3D offset)
+  public RigidBody LaunchProjectile(Vector3D offset)
   {
     launchClock = 0;
     println("direction" + direction.GetText());
