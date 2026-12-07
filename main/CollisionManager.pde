@@ -238,10 +238,21 @@ class CollisionManager implements IUpdatable{
     }
 
     boolean IsColliding(RigidBody rbA, RigidBody rbB){
+        ArrayList<Vector3D> separationAxis = ComputeSeparationAxis(rbA, rbB);
+        for (int i = 0; i < separationAxis.size(); ++i)
+        {
+            Vector3D MinMaxA = ProjectRigidBodyOnAxis(rbA, separationAxis.get(i));
+            Vector3D MinMaxB = ProjectRigidBodyOnAxis(rbB, separationAxis.get(i));
+            if (MinMaxA.x < MinMaxB.y || MinMaxB.x < MinMaxB.y)
+            {
+                return true;
+            }
+        }
+        
         return false;
     }
 
-    ArrayList<Vector3D> ComputeSeparationAxis(){
+    ArrayList<Vector3D> ComputeSeparationAxis(RigidBody rbA, RigidBody rbB){
         ArrayList<Vector3D> separationAxis = new ArrayList<Vector3D>();
         return separationAxis;
     }

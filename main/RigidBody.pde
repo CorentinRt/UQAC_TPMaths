@@ -297,10 +297,20 @@ class RigidBody extends Particle
 
         for (int i = 0; i < vertices.size() ; ++i)
         {
-            vertices.set(i, vertices.get(i).MultiplyByMatrix(rotationMatrix));
+            vertices.get(i).MultiplyByMatrix(rotationMatrix);
         }
 
         return vertices;
+    }
+
+    ArrayList<Vector3D> GetAxisToFacesNormal(){
+        ArrayList<Vector3D> axis = new ArrayList<Vector3D>();
+
+        ArrayList<Vector3D> vertices =  GetVertices();
+
+        
+
+        return axis;
     }
 
 
