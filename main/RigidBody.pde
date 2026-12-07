@@ -303,15 +303,28 @@ class RigidBody extends Particle
         return vertices;
     }
 
-    ArrayList<Vector3D> GetAxisToFacesNormal(){
-        ArrayList<Vector3D> axis = new ArrayList<Vector3D>();
+    ArrayList<Vector3D> GetEdges(){
+        ArrayList<Vector3D> edges = new ArrayList<Vector3D>();
 
         ArrayList<Vector3D> vertices =  GetVertices();
 
-        
+        edges.add(vertices.get(1).Substract(vertices.get(2)));
+        edges.add(vertices.get(1).Substract(vertices.get(3)));
+        edges.add(vertices.get(1).Substract(vertices.get(4)));
+
+        return edges;
+    }
+
+    ArrayList<Vector3D> GetAxisToFacesNormal(){
+        ArrayList<Vector3D> axis = new ArrayList<Vector3D>();
+
+        ArrayList<Vector3D> edges = GetEdges();
+
+        axis.add(edges.get(1).Multiply(edges.get(2)));
+        axis.add(edges.get(1).Multiply(edges.get(3)));
+        axis.add(edges.get(2).Multiply(edges.get(3)));
 
         return axis;
     }
-
 
 }

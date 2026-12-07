@@ -238,7 +238,7 @@ class CollisionManager implements IUpdatable{
     }
 
     boolean IsColliding(RigidBody rbA, RigidBody rbB){
-        ArrayList<Vector3D> separationAxis = ComputeSeparationAxis(rbA, rbB);
+        ArrayList<Vector3D> separationAxis = ComputeTestedAxis(rbA, rbB);
         for (int i = 0; i < separationAxis.size(); ++i)
         {
             Vector3D MinMaxA = ProjectRigidBodyOnAxis(rbA, separationAxis.get(i));
@@ -252,9 +252,29 @@ class CollisionManager implements IUpdatable{
         return false;
     }
 
-    ArrayList<Vector3D> ComputeSeparationAxis(RigidBody rbA, RigidBody rbB){
-        ArrayList<Vector3D> separationAxis = new ArrayList<Vector3D>();
-        return separationAxis;
+    ArrayList<Vector3D> ComputeTestedAxis(RigidBody rbA, RigidBody rbB){
+        ArrayList<Vector3D> testedAxis = new ArrayList<Vector3D>();
+
+        ArrayList<Vector3D> normalsFaces = rbA.GetAxisToFacesNormal();
+        for (int i = 0; i < normalsFaces.size(); ++i){
+            testedAxis.add(normalsFaces.get(i));
+        }
+        
+        normalsFaces = rbB.GetAxisToFacesNormal();
+        for (int i = 0; i < normalsFaces.size(); ++i){
+            testedAxis.add(normalsFaces.get(i));
+        }
+
+        ArrayList<Vector3D> edgesA = rbA.GetEdges();
+        ArrayList<Vector3D> edgesB = rbB.GetEdges();
+
+        for (int i = 0; i < edgesA.size(); ++i){
+            for (int j = 0; j < edgesB.size(); ++j){
+                testedAxis.add(edgesA.get(i).Multiply(edgesB.get(i)));
+            }
+        }
+
+        return testedAxis;
     }
 
     //Return Vector3D with x = Min and y = Max
