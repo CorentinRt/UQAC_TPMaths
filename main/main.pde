@@ -77,6 +77,9 @@ SoundFile scoreSound;
 SoundFile musicSound;
 SoundFile shootSound;
 
+// TESSSSSST
+RigidBody rbTest = new RigidBody(INFINITE_MASS, new Vector3D(100,100,100));
+
 // ----- Fullscreen ----- //
 static 
 {
@@ -98,6 +101,10 @@ void setup()
   
   // Init deltaTime 1st frame
   lastFrameUpdate = millis();
+
+  //Test
+  rbTest.SetBox(10,10,10);
+  inGameRigidBodies.add(rbTest);
   
   // Font
   font = createFont("Calibri Bold", 64, true); // true = anti-aliasing, 64 = max size
@@ -221,13 +228,6 @@ void draw()
     // Physique
     physicsEngine.UpdateAll(deltaTime);
 
-    //RigidBody
-    for (RigidBody rb : inGameRigidBodies)
-    {
-      rb.AddForce(gravity.MultiplyByScalar(rb.mass)); //On peut faire AddForceAtLocation a tester
-      rb.Integrate(deltaTime);
-    }
-
     // UpdateManager
     updateManager.UpdateAll(deltaTime);
 
@@ -253,6 +253,14 @@ void draw()
   Vector3D angularVelocity = angularVelocitySlider.GetValueVector(new Vector3D(-20f, -20f, -20f), new Vector3D(20f, 20f, 20f));
   projectileLauncher.SetInitialAngularVelocityToApply(angularVelocity);
  
+  //TODO: REMOVE THIS THIS IS FOR TEST PURPOSES IT HAS TO GOOOOO
+  for (int i = 0; i < inGameRigidBodies.size(); ++i){
+    for (int j = i + 1; j < inGameRigidBodies.size(); ++j){
+      if (collisionManager.IsColliding(inGameRigidBodies.get(i), inGameRigidBodies.get(j))){
+        println("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAV cesar");
+      }
+    }
+  }
 
 
   popMatrix();
@@ -297,9 +305,10 @@ void mousePressed()
     {
         //LaunchRigidBody(new Vector3D(2, 15, 0), new Vector3D(0, -0.3, -1), 25);
         Vector3D offset = forceOffsetSlider.GetValueVector(new Vector3D(-10,-10,-10), new Vector3D(10,10,10));
-        Particle p = projectileLauncher.LaunchProjectile(offset);
+        RigidBody rb = projectileLauncher.LaunchProjectile(offset);
         //pas sur mais on test
-        inGameProjectiles.add(p);
+        inGameProjectiles.add(rb);
+        inGameRigidBodies.add(rb);
 
         // Sound
         shootSound.play();

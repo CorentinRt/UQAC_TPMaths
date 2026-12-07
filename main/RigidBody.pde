@@ -308,9 +308,9 @@ class RigidBody extends Particle
 
         ArrayList<Vector3D> vertices =  GetVertices();
 
-        edges.add(vertices.get(1).Substract(vertices.get(2)));
-        edges.add(vertices.get(1).Substract(vertices.get(3)));
-        edges.add(vertices.get(1).Substract(vertices.get(4)));
+        edges.add(vertices.get(0).Substract(vertices.get(1)));
+        edges.add(vertices.get(0).Substract(vertices.get(2)));
+        edges.add(vertices.get(0).Substract(vertices.get(3)));
 
         return edges;
     }
@@ -320,9 +320,9 @@ class RigidBody extends Particle
 
         ArrayList<Vector3D> edges = GetEdges();
 
+        axis.add(edges.get(0).Multiply(edges.get(1)));
+        axis.add(edges.get(0).Multiply(edges.get(2)));
         axis.add(edges.get(1).Multiply(edges.get(2)));
-        axis.add(edges.get(1).Multiply(edges.get(3)));
-        axis.add(edges.get(2).Multiply(edges.get(3)));
 
         return axis;
     }
