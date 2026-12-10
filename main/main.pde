@@ -30,11 +30,13 @@ ParticleGravity gravityForce = new ParticleGravity();
 
 // ----- Game ----- //
 GameManager gameManager;
+boolean bDisplayBoundingVolumes = false;
 
 // ----- Texts ----- //
 TextDisplay deltaTimeDisplay;
 TextDisplay timerDisplay;
-TextDisplay OctreeDrawToggleDisplay;
+TextDisplay octreeDrawToggleDisplay;
+TextDisplay boundingVolumesDrawToggleDisplay;
 
 PFont font;
 
@@ -112,10 +114,15 @@ void setup()
   deltaTimeDisplay.SetSize(30);
   deltaTimeDisplay.SetBackground(color(0, 0, 0, 155), true);
 
-  OctreeDrawToggleDisplay = new TextDisplay("Toggle Octree Visibility with O", width - 10, 200, font);
-  OctreeDrawToggleDisplay.SetAlignment(RIGHT);
-  OctreeDrawToggleDisplay.SetSize(30);
-  OctreeDrawToggleDisplay.SetBackground(color(0,0,0, 50), true);
+  octreeDrawToggleDisplay = new TextDisplay("Toggle Octree Visibility with O", width - 10, 150, font);
+  octreeDrawToggleDisplay.SetAlignment(RIGHT);
+  octreeDrawToggleDisplay.SetSize(30);
+  octreeDrawToggleDisplay.SetBackground(color(0,0,0, 50), true);
+
+  boundingVolumesDrawToggleDisplay = new TextDisplay("Toggle Bounding Volumes Visibility with P", width - 10, 200, font);
+  boundingVolumesDrawToggleDisplay.SetAlignment(RIGHT);
+  boundingVolumesDrawToggleDisplay.SetSize(30);
+  boundingVolumesDrawToggleDisplay.SetBackground(color(0,0,0, 50), true);
 
   projectileLauncher.CreateTexts(5, 70.f, font);
   
@@ -125,7 +132,8 @@ void setup()
   // UpdateManager
   updateManager.Register(deltaTimeDisplay);
   updateManager.Register(integrationSelector);
-  updateManager.Register(OctreeDrawToggleDisplay);
+  updateManager.Register(octreeDrawToggleDisplay);
+  updateManager.Register(boundingVolumesDrawToggleDisplay);
   updateManager.Register(collisionManager);
   updateManager.Register(projectileLauncher);
   updateManager.Register(octreeCollision);
@@ -295,6 +303,9 @@ void keyPressed()
   {
     if (key == 'o' || key == 'O'){
       octreeCollision.ToggleDrawOctree();
+    }
+    else if (key == 'p' || key == 'P'){
+      bDisplayBoundingVolumes = !bDisplayBoundingVolumes;
     }
   }
 }

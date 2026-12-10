@@ -142,7 +142,7 @@ class RigidBody extends Particle
 
         popMatrix();
         
-        //boundingVolume.Draw(color(255,0,0));
+        if (bDisplayBoundingVolumes) boundingVolume.Draw(color(255,0,0));
     }
 
     void NotifyCollision()

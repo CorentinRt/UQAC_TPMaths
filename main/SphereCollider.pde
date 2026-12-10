@@ -23,8 +23,9 @@ class SphereCollider {
     void Draw(color c){
 
         pushMatrix();
-        noStroke();
-        fill(c);
+        stroke(c);
+        strokeWeight(0.3f);
+        noFill();
         translate(owner.position.x * pixelsPerMeter, owner.position.y * pixelsPerMeter, owner.position.z * pixelsPerMeter);
         sphere(radius * pixelsPerMeter);
         popMatrix(); //Reset translation for futur Draws
