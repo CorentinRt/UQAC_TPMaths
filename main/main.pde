@@ -294,7 +294,6 @@ void keyPressed()
   else
   {
     if (key == 'o' || key == 'O'){
-      println("WAAAAA");
       octreeCollision.ToggleDrawOctree();
     }
   }
