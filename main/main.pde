@@ -70,7 +70,7 @@ VectorSlider angularVelocitySlider;
 VectorSlider forceOffsetSlider;
 
 // ----- Targets ----- //
-TargetManager targetManager = new TargetManager();
+//TargetManager targetManager = new TargetManager();
 
 // ----- Sounds ------ //
 SoundFile scoreSound;
@@ -170,12 +170,13 @@ void setup()
   }
 
   // Targets
+  /*
   for (int i = 0; i < 5; i++)
   {
       Target target = new Target(new Vector3D(0, 0, 0), 50);  
       target.RespawnElsewhere();                               
       targetManager.AddTarget(target);
-  }
+  }*/
 
   // Sounds
   scoreSound = new SoundFile(this, "score.mp3");
@@ -244,8 +245,8 @@ void draw()
     }*/
 
     // Targets
-    targetManager.CheckCollisions(inGameProjectiles);
-    targetManager.DrawAll();
+    //targetManager.CheckCollisions(inGameProjectiles);
+    //targetManager.DrawAll();
   }
   
   // Remove projectiles outside of screen on x positive and y positive (doesn't remove balls falling down back on screen)
