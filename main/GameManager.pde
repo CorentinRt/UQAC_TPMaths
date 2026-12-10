@@ -75,6 +75,27 @@ class GameManager
 
     // Music
     musicSound.loop();
+
+    // Chamboule tout
+    ArrayList<Vector3D> chambouleToutPos = new ArrayList<Vector3D>();
+    chambouleToutPos.add(new Vector3D(-20, 10, -40));
+    chambouleToutPos.add(new Vector3D(0, 10, -40));
+    chambouleToutPos.add(new Vector3D(20, 10, -40));
+
+    chambouleToutPos.add(new Vector3D(-10, -10, -40));
+    chambouleToutPos.add(new Vector3D(10, -10, -40));
+
+    chambouleToutPos.add(new Vector3D(0, -30, -40));
+
+    chambouleToutManager.SetupChambouleTout
+    (
+      100, 
+      chambouleToutPos, 
+      INFINITE_MASS, 
+      5,
+      5,
+      5
+    );
   }
   
   void EndGame()
@@ -87,6 +108,9 @@ class GameManager
 
     // Music
     musicSound.stop();
+
+    // Chamboule tout
+    chambouleToutManager.ResetChambouleTout();
   }
 
   void WinGame()
