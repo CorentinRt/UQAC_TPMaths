@@ -145,6 +145,10 @@ class RigidBody extends Particle
         //boundingVolume.Draw(color(255,0,0));
     }
 
+    void Notify(){
+        
+    }
+
     Vector3D ComputeAngularAcceleration(){
 
         Matrix3x3 inertiaTensor = ComputeInertiaTensor();
