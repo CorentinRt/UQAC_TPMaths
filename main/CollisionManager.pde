@@ -1,5 +1,11 @@
 class CollisionManager implements IUpdatable{
 
+    class RigidBodyPair
+    {
+        RigidBody a, b;
+        RigidBodyPair(RigidBody a, RigidBody b) { this.a = a; this.b = b; }
+    }
+
     float coefRestitution = 0.5;
 
     ArrayList<RigidBody> rigidbodies = new ArrayList<RigidBody>();
@@ -23,43 +29,78 @@ class CollisionManager implements IUpdatable{
     }
 
     void Update(float deltaTime){
-        for(int i = 0; i < rigidbodies.size(); i++){
-            for(int j = i + 1; j < rigidbodies.size(); j++){
-                RigidBody rigidbodyA = rigidbodies.get(i);
-                RigidBody rigidbodyB = rigidbodies.get(j);
 
-                if (rigidbodyA == null || rigidbodyB == null)
-                    continue;
-                    
-                SphereCollider colliderA = rigidbodyA.boundingVolume;
-                SphereCollider colliderB = rigidbodyB.boundingVolume;
+        //Check Octree
+        ArrayList<OctreeNode> leaves = octreeCollision.rootNode.GetLeaf();
+        ArrayList<RigidBodyPair> candidatePairs = new ArrayList<RigidBodyPair>();
 
-                if (colliderA == null || colliderB == null)
-                    continue;
+        for (OctreeNode node : leaves){
+            ArrayList<RigidBody> rigidbodies = node.rigidbodies;
+            for (int i = 0; i< rigidbodies.size(); i++){
+                for (int j =  i + 1; j < rigidbodies.size(); j++){
+                    if(j < rigidbodies.size()){
+                        boolean intersect = rigidbodies.get(i).boundingVolume.Intersects(rigidbodies.get(j).boundingVolume);
 
-                if (rigidbodyA.boundingVolume.isTrigger || rigidbodyB.boundingVolume.isTrigger)
-                    continue;
-
-                if(!IsColliding(rigidbodyA, rigidbodyB))
-                    continue;
-
-                Vector3D velocityA = colliderA.owner.GetLinearVelocity();
-                Vector3D velocityB = colliderB.owner.GetLinearVelocity();
-                Vector3D relativeVelocity = velocityA.Substract(velocityB);
-                
-                Vector3D collisionNormal = (colliderB.owner.position.Substract(colliderA.owner.position)).Normalize();
-
-                CorrectCollidingPosition(colliderA, colliderB, collisionNormal);
-                    
-                collisionNormal = (colliderB.owner.position.Substract(colliderA.owner.position)).Normalize();
-
-                ApplyCollisionImpulse(colliderA, colliderB, velocityA, velocityB, relativeVelocity, collisionNormal, deltaTime);
-
-                ApplyAngularImpulse(rigidbodyA, rigidbodyB, relativeVelocity, collisionNormal);
-
-                colliderA.owner.contactNormal = collisionNormal.MultiplyByScalar(-1);
-                colliderB.owner.contactNormal = collisionNormal;
+                        if (intersect){
+                            candidatePairs.add(new RigidBodyPair(rigidbodies.get(i), rigidbodies.get(j)));
+                        }
+                    }
+                }
             }
+        }
+
+        for (int i = 0; i < candidatePairs.size(); ++i){
+            RigidBodyPair pair = candidatePairs.get(i);
+
+            println("Test 00");
+
+            if (pair == null)
+                continue;
+
+            println("Test 01");
+
+            RigidBody rigidbodyA = pair.a;
+            RigidBody rigidbodyB = pair.b;
+
+            if (rigidbodyA == null || rigidbodyB == null)
+                continue;
+
+            println("Test 02");
+
+            SphereCollider colliderA = rigidbodyA.boundingVolume;
+            SphereCollider colliderB = rigidbodyB.boundingVolume;
+
+            if (colliderA == null || colliderB == null)
+                continue;
+
+            println("Test 03");
+
+            if (rigidbodyA.boundingVolume.isTrigger || rigidbodyB.boundingVolume.isTrigger)
+                continue;
+
+            println("Test 04");
+
+            if(!IsColliding(rigidbodyA, rigidbodyB))
+                continue;
+
+            println("Test 05");
+
+            Vector3D velocityA = colliderA.owner.GetLinearVelocity();
+            Vector3D velocityB = colliderB.owner.GetLinearVelocity();
+            Vector3D relativeVelocity = velocityA.Substract(velocityB);
+            
+            Vector3D collisionNormal = (colliderB.owner.position.Substract(colliderA.owner.position)).Normalize();
+
+            CorrectCollidingPosition(colliderA, colliderB, collisionNormal);
+                
+            collisionNormal = (colliderB.owner.position.Substract(colliderA.owner.position)).Normalize();
+
+            ApplyCollisionImpulse(colliderA, colliderB, velocityA, velocityB, relativeVelocity, collisionNormal, deltaTime);
+
+            ApplyAngularImpulse(rigidbodyA, rigidbodyB, relativeVelocity, collisionNormal);
+
+            colliderA.owner.contactNormal = collisionNormal.MultiplyByScalar(-1);
+            colliderB.owner.contactNormal = collisionNormal;
         }
 
         SolveConstraints(deltaTime);
@@ -145,10 +186,12 @@ class CollisionManager implements IUpdatable{
         float invA = collA.owner.InverseMass();
         float invB = collB.owner.InverseMass();
         float totalInv = invA + invB;
-        if (totalInv == 0) return;
 
-        collA.owner.AddPosition(collisionNormal.MultiplyByScalar(d * invA / totalInv));
-        collB.owner.AddPosition(collisionNormal.MultiplyByScalar(-d * invB / totalInv));
+        if (totalInv == 0)
+            return;
+
+        collA.owner.AddPosition(collisionNormal.MultiplyByScalar(-d * invA / totalInv));
+        collB.owner.AddPosition(collisionNormal.MultiplyByScalar(d * invB / totalInv));
     }
 
     void CorrectConstraintPosition(SphereCollider collA, SphereCollider collB, Vector3D collisionNormal, float constraintLength){

@@ -78,7 +78,7 @@ SoundFile musicSound;
 SoundFile shootSound;
 
 // TESSSSSST
-RigidBody rbTest = new RigidBody(1, new Vector3D(2, -15, -40), new Vector3D(0,0,0), new Quaternion(),  new Vector3D(0,0,0),  new Vector3D(0,0,0), ballDefaultStats.coefStaticFriction, ballDefaultStats.coefCineticFriction);
+RigidBody rbTest = new RigidBody(INFINITE_MASS, new Vector3D(2, -15, -40), new Vector3D(0,0,0), new Quaternion(),  new Vector3D(0,0,0),  new Vector3D(0,0,0), ballDefaultStats.coefStaticFriction, ballDefaultStats.coefCineticFriction);
 
 // ----- Fullscreen ----- //
 static 
@@ -236,22 +236,6 @@ void draw()
 
     // UpdateManager
     updateManager.UpdateAll(deltaTime);
-
-    //Check Octree
-    ArrayList<OctreeNode> leaves = octreeCollision.rootNode.GetLeaf();
-    ArrayList<RigidBodyPair> candidatePairs = new ArrayList<RigidBodyPair>();
-
-    for (OctreeNode node : leaves){
-      ArrayList<RigidBody> rigidbodies = node.rigidbodies;
-      for (int i = 0; i< rigidbodies.size(); i++){
-        for (int j =  i + 1; j < rigidbodies.size(); j++){
-          if(j < rigidbodies.size()){
-            boolean equal = rigidbodies.get(i).boundingVolume.Intersects(rigidbodies.get(j).boundingVolume);
-            if (equal) candidatePairs.add(new RigidBodyPair(rigidbodies.get(i), rigidbodies.get(j)));
-          }
-        }
-      }
-    }
     
     /*println("Paires candidates : " + candidatePairs.size());
     for (RigidBodyPair pair : candidatePairs)
@@ -280,15 +264,6 @@ void draw()
 
   Vector3D angularVelocity = angularVelocitySlider.GetValueVector(new Vector3D(-20f, -20f, -20f), new Vector3D(20f, 20f, 20f));
   projectileLauncher.SetInitialAngularVelocityToApply(angularVelocity);
- 
-  //TODO: REMOVE THIS THIS IS FOR TEST PURPOSES IT HAS TO GOOOOO
-  for (int i = 0; i < inGameRigidBodies.size(); ++i){
-    for (int j = i + 1; j < inGameRigidBodies.size(); ++j){
-      if (collisionManager.IsColliding(inGameRigidBodies.get(i), inGameRigidBodies.get(j))){
-        println("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAV cesar");
-      }
-    }
-  }
 
 
   popMatrix();
@@ -394,10 +369,4 @@ void LaunchRigidBody(Vector3D startPos, Vector3D direction, float speed)
   rb.SetBox(10f, 10f, 10f);
   inGameRigidBodies.add(rb);
   rb.AddForceAtPosition(new Vector3D(0,0,-10000), offset);
-}
-
-class RigidBodyPair
-{
-  RigidBody a, b;
-  RigidBodyPair(RigidBody a, RigidBody b) { this.a = a; this.b = b; }
 }

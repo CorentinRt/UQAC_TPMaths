@@ -86,7 +86,7 @@ class RigidBody extends Particle
 
     void CreateBoundingVolume(){
         float boundingVolumeRadius = 0.5f * sqrt(width * width + height * height + depth * depth);
-        boundingVolume = new SphereCollider(this, boundingVolumeRadius, true);
+        boundingVolume = new SphereCollider(this, boundingVolumeRadius, false);
     }
 
     void SetRotation(Quaternion newRotation){
