@@ -49,7 +49,7 @@ class GameManager
     menuDisplayNames.SetAlignment(CENTER);
     menuDisplayNames.SetSize(20);
     
-    menuGameName = new TextDisplay("Maths TP - Phase 1", width / 2, height / 2 -50, font);
+    menuGameName = new TextDisplay("Maths TP - Phase 4", width / 2, height / 2 -50, font);
     menuGameName.SetAlignment(CENTER);
     menuGameName.SetSize(80);
   }
