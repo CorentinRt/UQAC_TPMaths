@@ -7,7 +7,6 @@ class SphereCollider {
     SphereCollider(Particle owner, float radius){
         this.radius = radius;
         this.owner = owner;
-        collisionManager.AddCollider(this);
     }
 
     SphereCollider(Particle owner, float radius, boolean isTrigger){
@@ -16,9 +15,6 @@ class SphereCollider {
         this.isTrigger = isTrigger;
     }
 
-    public void finalize(){
-        collisionManager.RemoveCollider(this);
-    }
 
     void SetRadius(float radius){
         this.radius = radius;

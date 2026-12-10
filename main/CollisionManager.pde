@@ -2,16 +2,16 @@ class CollisionManager implements IUpdatable{
 
     float coefRestitution = 0.5;
 
-    ArrayList<SphereCollider> particles = new ArrayList<SphereCollider>();
+    ArrayList<RigidBody> rigidbodies = new ArrayList<RigidBody>();
 
     ArrayList<Constraint> constraints = new ArrayList<Constraint>();
 
-    void AddCollider(SphereCollider collider){
-        particles.add(collider);
+    void AddRigidbody(RigidBody rigidbody){
+        rigidbodies.add(rigidbody);
     }
 
-    void RemoveCollider(SphereCollider collider){
-        particles.remove(collider);
+    void RemoveRigidbody(RigidBody rigidbody){
+        rigidbodies.remove(rigidbody);
     }
 
     void AddConstraint(Constraint constraint){
@@ -23,18 +23,24 @@ class CollisionManager implements IUpdatable{
     }
 
     void Update(float deltaTime){
-        for(int i = 0; i < particles.size(); i++){
-            for(int j = i + 1; j < particles.size(); j++){
-                SphereCollider colliderA = particles.get(i);
-                SphereCollider colliderB = particles.get(j);
+        for(int i = 0; i < rigidbodies.size(); i++){
+            for(int j = i + 1; j < rigidbodies.size(); j++){
+                RigidBody rigidbodyA = rigidbodies.get(i);
+                RigidBody rigidbodyB = rigidbodies.get(j);
+
+                if (rigidbodyA == null || rigidbodyB == null)
+                    continue;
+                    
+                SphereCollider colliderA = rigidbodyA.boundingVolume;
+                SphereCollider colliderB = rigidbodyB.boundingVolume;
 
                 if (colliderA == null || colliderB == null)
                     continue;
 
-                if (colliderA.isTrigger || colliderB.isTrigger)
+                if (rigidbodyA.boundingVolume.isTrigger || rigidbodyB.boundingVolume.isTrigger)
                     continue;
 
-                if(!IsColliding(colliderA, colliderB))
+                if(!IsColliding(rigidbodyA, rigidbodyB))
                     continue;
 
                 Vector3D velocityA = colliderA.owner.GetLinearVelocity();
@@ -48,6 +54,8 @@ class CollisionManager implements IUpdatable{
                 collisionNormal = (colliderB.owner.position.Substract(colliderA.owner.position)).Normalize();
 
                 ApplyCollisionImpulse(colliderA, colliderB, velocityA, velocityB, relativeVelocity, collisionNormal, deltaTime);
+
+                ApplyAngularImpulse(rigidbodyA, rigidbodyB, relativeVelocity, collisionNormal);
 
                 colliderA.owner.contactNormal = collisionNormal.MultiplyByScalar(-1);
                 colliderB.owner.contactNormal = collisionNormal;
@@ -192,7 +200,7 @@ class CollisionManager implements IUpdatable{
         if (magnitude == 0)
             return;
 
-        Vector3D impulsion = collisionNormal.MultiplyByScalar(magnitude).MultiplyByScalar(1);
+        Vector3D impulsion = collisionNormal.MultiplyByScalar(magnitude);
         Vector3D impulsionA = impulsion.MultiplyByScalar(collA.owner.InverseMass());
         Vector3D impulsionB = impulsion.MultiplyByScalar(collB.owner.InverseMass());
 
@@ -220,6 +228,30 @@ class CollisionManager implements IUpdatable{
 
         collA.owner.linearVelocity = newVelocityA;
         collB.owner.linearVelocity = newVelocityB;
+    }
+
+    void ApplyAngularImpulse(RigidBody rigidbodyA, RigidBody rigidbodyB, Vector3D relativeVelocity, Vector3D collisionNormal){
+        float magnitude = ComputeMagnitudeImpulsion(rigidbodyA.InverseMass(), rigidbodyB.InverseMass(), relativeVelocity, collisionNormal, coefRestitution);
+        Vector3D impulsion = collisionNormal.MultiplyByScalar(magnitude);
+
+        Vector3D deltaPA = impulsion;
+        Vector3D deltaPB = impulsion.MultiplyByScalar(-1);
+
+        Vector3D contactPoint = (rigidbodyA.position.Add(rigidbodyB.position)).MultiplyByScalar(0.5f);
+
+        Vector3D rA = contactPoint.Substract(rigidbodyA.position);
+        Vector3D rB = contactPoint.Substract(rigidbodyB.position);
+
+        Vector3D deltaLA = rA.Multiply(deltaPA);
+        Vector3D deltaLB = rB.Multiply(deltaPB);
+
+        // deltaW = InvJ * deltaL
+
+        Vector3D deltaWA = Vector3D.MultiplyByMatrix(Matrix3x3.Invert(rigidbodyA.ComputeInertiaTensor()), deltaLA);
+        Vector3D deltaWB = Vector3D.MultiplyByMatrix(Matrix3x3.Invert(rigidbodyB.ComputeInertiaTensor()), deltaLB);
+
+        rigidbodyA.angularVelocity = rigidbodyA.angularVelocity.Add(deltaWA);
+        rigidbodyB.angularVelocity = rigidbodyB.angularVelocity.Add(deltaWB);
     }
 
     float ComputeMagnitudeImpulsion(float InverseMassA, float InverseMassB, Vector3D relativeVelocity, Vector3D collisionNormal, float coefRestitution){

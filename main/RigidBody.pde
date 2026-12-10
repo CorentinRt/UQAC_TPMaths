@@ -23,13 +23,13 @@ class RigidBody extends Particle
     RigidBody(float mass, Vector3D position){
         super(mass, position);
         CreateBoundingVolume();
-        RegisterRigidBodyToOctree();
+        RegisterRigidBodyToManagers();
     }
 
     RigidBody(float mass, Vector3D position, Vector3D linearVelocity){
         super(mass, position, linearVelocity);
         CreateBoundingVolume();
-        RegisterRigidBodyToOctree();
+        RegisterRigidBodyToManagers();
     }
 
     RigidBody(float mass, Vector3D position, Vector3D linearVelocity, Quaternion rotation){
@@ -56,15 +56,17 @@ class RigidBody extends Particle
     void DestroyParticle(){
         super.DestroyParticle();
 
-        UnregisterRigidBodyFromOctree();
+        UnregisterRigidBodyFromManagers();
     }
     
-    void RegisterRigidBodyToOctree(){
+    void RegisterRigidBodyToManagers(){
         octreeCollision.RegisterToOctree(this);
+        collisionManager.AddRigidbody(this);
     }
 
-    void UnregisterRigidBodyFromOctree(){
+    void UnregisterRigidBodyFromManagers(){
         octreeCollision.UnregisterRigidBodyFromOctree(this);
+        collisionManager.RemoveRigidbody(this);
     }
 
     void SetPersistent(boolean isPersistent){
