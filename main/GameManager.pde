@@ -92,6 +92,7 @@ class GameManager
       100, 
       chambouleToutPos, 
       INFINITE_MASS, 
+      10,
       5,
       5,
       5

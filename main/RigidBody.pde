@@ -145,8 +145,8 @@ class RigidBody extends Particle
         //boundingVolume.Draw(color(255,0,0));
     }
 
-    void Notify(){
-        
+    void NotifyCollision()
+    {  
     }
 
     Vector3D ComputeAngularAcceleration(){

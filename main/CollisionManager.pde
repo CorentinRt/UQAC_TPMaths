@@ -73,6 +73,10 @@ class CollisionManager implements IUpdatable{
             if(!IsColliding(rigidbodyA, rigidbodyB))
                 continue;
 
+            // Notify collision
+            rigidbodyA.NotifyCollision();
+            rigidbodyB.NotifyCollision();
+
             Vector3D velocityA = colliderA.owner.GetLinearVelocity();
             Vector3D velocityB = colliderB.owner.GetLinearVelocity();
             Vector3D relativeVelocity = velocityA.Substract(velocityB);
