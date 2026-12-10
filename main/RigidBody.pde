@@ -281,31 +281,35 @@ class RigidBody extends Particle
     ArrayList<Vector3D> GetVertices(){
         ArrayList<Vector3D> vertices = new ArrayList<Vector3D>();
 
-        Vector3D geometricCenter = position.Substract(massOffset);
-        float halfW = width * 0.5f;
-        float halfH = height * 0.5f;
-        float halfD = depth * 0.5f;
-        Vector3D vertex1 = geometricCenter.Substract(new Vector3D(halfH, halfW, halfD));
-        vertices.add(vertex1);
-        Vector3D vertex2 = geometricCenter.Substract(new Vector3D(-halfH, halfW, halfD));
-        vertices.add(vertex2);
-        Vector3D vertex3 = geometricCenter.Substract(new Vector3D(halfH, -halfW, halfD));
-        vertices.add(vertex3);
-        Vector3D vertex4 = geometricCenter.Substract(new Vector3D(halfH, halfW, -halfD));
-        vertices.add(vertex4);
-        Vector3D vertex5 = geometricCenter.Substract(new Vector3D(-halfH, -halfW, halfD));
-        vertices.add(vertex5);
-        Vector3D vertex6 = geometricCenter.Substract(new Vector3D(halfH, -halfW, -halfD));
-        vertices.add(vertex6);
-        Vector3D vertex7 = geometricCenter.Substract(new Vector3D(-halfH, halfW, -halfD));
-        vertices.add(vertex7);
-        Vector3D vertex8 = geometricCenter.Substract(new Vector3D(-halfH, -halfW, -halfD));
-        vertices.add(vertex8);
-
-        for (int i = 0; i < vertices.size() ; ++i)
-        {
-            vertices.get(i).MultiplyByMatrix(rotationMatrix);
-        }
+        Vector3D rotatedMassOffset = Vector3D.MultiplyByMatrix(rotationMatrix, massOffset);
+        Vector3D geometricCenter = position.Substract(rotatedMassOffset);
+        float halfW = this.width * 0.5f;
+        float halfH = this.height * 0.5f;
+        float halfD = this.depth * 0.5f;
+        Vector3D vertex1 = new Vector3D(halfW, halfH, halfD);
+        vertex1.MultiplyByMatrix(rotationMatrix);
+        vertices.add(geometricCenter.Add(vertex1));
+        Vector3D vertex2 = new Vector3D(-halfW, halfH, halfD);
+        vertex2.MultiplyByMatrix(rotationMatrix);
+        vertices.add(geometricCenter.Add(vertex2));
+        Vector3D vertex3 = new Vector3D(halfW, -halfH, halfD);
+        vertex3.MultiplyByMatrix(rotationMatrix);
+        vertices.add(geometricCenter.Add(vertex3));
+        Vector3D vertex4 = new Vector3D(halfW, halfH, -halfD);
+        vertex4.MultiplyByMatrix(rotationMatrix);
+        vertices.add(geometricCenter.Add(vertex4));
+        Vector3D vertex5 = new Vector3D(-halfW, -halfH, halfD);
+        vertex5.MultiplyByMatrix(rotationMatrix);
+        vertices.add(geometricCenter.Add(vertex5));
+        Vector3D vertex6 = new Vector3D(halfW, -halfH, -halfD);
+        vertex6.MultiplyByMatrix(rotationMatrix);
+        vertices.add(geometricCenter.Add(vertex6));
+        Vector3D vertex7 = new Vector3D(-halfW, halfH, -halfD);
+        vertex7.MultiplyByMatrix(rotationMatrix);
+        vertices.add(geometricCenter.Add(vertex7));
+        Vector3D vertex8 = new Vector3D(-halfW, -halfH, -halfD);
+        vertex8.MultiplyByMatrix(rotationMatrix);
+        vertices.add(geometricCenter.Add(vertex8));
 
         return vertices;
     }
@@ -325,13 +329,36 @@ class RigidBody extends Particle
     ArrayList<Vector3D> GetAxisToFacesNormal(){
         ArrayList<Vector3D> axis = new ArrayList<Vector3D>();
 
-        ArrayList<Vector3D> edges = GetEdges();
-
-        axis.add(edges.get(0).Multiply(edges.get(1)));
-        axis.add(edges.get(0).Multiply(edges.get(2)));
-        axis.add(edges.get(1).Multiply(edges.get(2)));
+        axis.add(Vector3D.MultiplyByMatrix(rotationMatrix,new Vector3D(0,0,1)));
+        axis.add(Vector3D.MultiplyByMatrix(rotationMatrix,new Vector3D(0,1,0)));
+        axis.add(Vector3D.MultiplyByMatrix(rotationMatrix,new Vector3D(1,0,0)));
 
         return axis;
     }
+
+    
+    //Return Vector3D with x = Min and y = Max
+    Vector3D ProjectRigidBodyOnAxis(Vector3D axis){
+        Vector3D MinMax = new Vector3D();
+
+        ArrayList<Vector3D> vertices = GetVertices();
+
+        float firstLength = vertices.get(0).ScalarProduct(axis);
+
+        MinMax.x = firstLength;
+        MinMax.y = firstLength;
+
+        for (int i = 1; i < vertices.size(); ++i)
+        {
+            float length = vertices.get(i).ScalarProduct(axis);
+            if (MinMax.x > length)
+                MinMax.x = length;
+            else if (MinMax.y < length)
+                MinMax.y = length;
+        }
+
+        return MinMax;
+    }
+
 
 }

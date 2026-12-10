@@ -241,8 +241,8 @@ class CollisionManager implements IUpdatable{
         ArrayList<Vector3D> separationAxis = ComputeTestedAxis(rbA, rbB);
         for (int i = 0; i < separationAxis.size(); ++i)
         {
-            Vector3D MinMaxA = ProjectRigidBodyOnAxis(rbA, separationAxis.get(i));
-            Vector3D MinMaxB = ProjectRigidBodyOnAxis(rbB, separationAxis.get(i));
+            Vector3D MinMaxA = rbA.ProjectRigidBodyOnAxis(separationAxis.get(i));
+            Vector3D MinMaxB = rbB.ProjectRigidBodyOnAxis(separationAxis.get(i));
             if ((MinMaxA.x > MinMaxB.x && MinMaxA.x < MinMaxB.y) || (MinMaxA.y > MinMaxB.x && MinMaxA.y < MinMaxB.y))
             {
                 continue;
@@ -281,28 +281,4 @@ class CollisionManager implements IUpdatable{
 
         return testedAxis;
     }
-
-    //Return Vector3D with x = Min and y = Max
-    Vector3D ProjectRigidBodyOnAxis(RigidBody rb, Vector3D axis){
-        Vector3D MinMax = new Vector3D();
-
-        ArrayList<Vector3D> vertices = rb.GetVertices();
-
-        float firstLength = vertices.get(0).ScalarProduct(axis);
-
-        MinMax.x = firstLength;
-        MinMax.y = firstLength;
-
-        for (int i = 1; i < vertices.size(); ++i)
-        {
-            float length = vertices.get(i).ScalarProduct(axis);
-            if (MinMax.x > length)
-                MinMax.x = length;
-            else if (MinMax.y < length)
-                MinMax.y = length;
-        }
-
-        return MinMax;
-    }
-
 }
