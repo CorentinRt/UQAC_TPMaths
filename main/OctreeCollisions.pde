@@ -10,6 +10,8 @@ class OctreeCollision implements IUpdatable{
 
     ArrayList<RigidBody> allRigidbodies = new ArrayList<RigidBody>();
 
+    boolean bDrawOctree = false;
+
     OctreeCollision(Vector3D origin, Vector3D minCoordinates, Vector3D maxCoordinates, int maxDepth){
         this.origin = origin;
         this.minCoordinates = minCoordinates;
@@ -18,6 +20,14 @@ class OctreeCollision implements IUpdatable{
         rootNode = new OctreeNode(origin.Add(minCoordinates), origin.Add(maxCoordinates), maxDepth, 0);
 
         this.maxDepth = maxDepth;
+    }
+
+    void SetDrawOctree(boolean newValue){
+        bDrawOctree = newValue;
+    }
+
+    void ToggleDrawOctree(){
+        SetDrawOctree(!bDrawOctree);
     }
 
     void UpdateOctree(ArrayList<RigidBody> rigidbodies){
@@ -39,7 +49,9 @@ class OctreeCollision implements IUpdatable{
             }
         }
 
-        rootNode.Draw();
+        if (bDrawOctree){
+            rootNode.Draw();
+        }
     }
 
     void RegisterToOctree(RigidBody rigidbody){

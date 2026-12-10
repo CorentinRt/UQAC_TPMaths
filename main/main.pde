@@ -34,6 +34,7 @@ GameManager gameManager;
 // ----- Texts ----- //
 TextDisplay deltaTimeDisplay;
 TextDisplay timerDisplay;
+TextDisplay OctreeDrawToggleDisplay;
 
 PFont font;
 
@@ -121,6 +122,11 @@ void setup()
   deltaTimeDisplay.SetSize(30);
   deltaTimeDisplay.SetBackground(color(0, 0, 0, 155), true);
 
+  OctreeDrawToggleDisplay = new TextDisplay("Toggle Octree Visibility with O", width - 10, 200, font);
+  OctreeDrawToggleDisplay.SetAlignment(RIGHT);
+  OctreeDrawToggleDisplay.SetSize(30);
+  OctreeDrawToggleDisplay.SetBackground(color(0,0,0, 50), true);
+
   projectileLauncher.CreateTexts(5, 70.f, font);
   
   // Init PhysicsIntegrationSelector
@@ -129,6 +135,7 @@ void setup()
   // UpdateManager
   updateManager.Register(deltaTimeDisplay);
   updateManager.Register(integrationSelector);
+  updateManager.Register(OctreeDrawToggleDisplay);
   updateManager.Register(collisionManager);
   updateManager.Register(projectileLauncher);
   updateManager.Register(octreeCollision);
@@ -290,6 +297,15 @@ void keyPressed()
     else if (keyCode == UP)
     {
       projectileLauncher.IncrementSelectedProjectile();
+    }
+
+    
+  }
+  else
+  {
+    if (key == 'o' || key == 'O'){
+      println("WAAAAA");
+      octreeCollision.ToggleDrawOctree();
     }
   }
 }
