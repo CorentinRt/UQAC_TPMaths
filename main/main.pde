@@ -78,7 +78,7 @@ SoundFile musicSound;
 SoundFile shootSound;
 
 // TESSSSSST
-RigidBody rbTest = new RigidBody(ballDefaultStats.mass, new Vector3D(2, -15, 1), new Vector3D(0,0,0), new Quaternion(),  new Vector3D(0,0,0),  new Vector3D(0,0,0), ballDefaultStats.coefStaticFriction, ballDefaultStats.coefCineticFriction);
+RigidBody rbTest = new RigidBody(1, new Vector3D(2, -15, -40), new Vector3D(0,0,0), new Quaternion(),  new Vector3D(0,0,0),  new Vector3D(0,0,0), ballDefaultStats.coefStaticFriction, ballDefaultStats.coefCineticFriction);
 
 // ----- Fullscreen ----- //
 static 
@@ -253,11 +253,11 @@ void draw()
       }
     }
     
-    println("Paires candidates : " + candidatePairs.size());
+    /*println("Paires candidates : " + candidatePairs.size());
     for (RigidBodyPair pair : candidatePairs)
     {
       println(inGameRigidBodies.indexOf(pair.a) + " <-> " + inGameRigidBodies.indexOf(pair.b));
-    }
+    }*/
 
     // Targets
     targetManager.CheckCollisions(inGameProjectiles);

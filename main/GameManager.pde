@@ -61,13 +61,13 @@ class GameManager
     scoreManager.Reset();
     gameTimer.Start();
 
-    for (RigidBody rb : inGameRigidBodies){
+    /*for (RigidBody rb : inGameRigidBodies){
       if (rb.isPersistent)
         continue;
         
         rb.DestroyParticle();
     }
-    inGameRigidBodies.clear();
+    inGameRigidBodies.clear();*/
     for (Particle p : inGameProjectiles){
         p.DestroyParticle();
     }

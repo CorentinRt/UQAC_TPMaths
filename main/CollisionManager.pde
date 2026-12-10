@@ -275,10 +275,15 @@ class CollisionManager implements IUpdatable{
         {
             Vector3D MinMaxA = ProjectRigidBodyOnAxis(rbA, separationAxis.get(i));
             Vector3D MinMaxB = ProjectRigidBodyOnAxis(rbB, separationAxis.get(i));
-            if (MinMaxA.x < MinMaxB.y || MinMaxB.x < MinMaxA.y)
+            if ((MinMaxA.x > MinMaxB.x && MinMaxA.x < MinMaxB.y) || (MinMaxA.y > MinMaxB.x && MinMaxA.y < MinMaxB.y))
             {
-                return false;
+                continue;
             }
+            if ((MinMaxB.x > MinMaxA.x && MinMaxB.x < MinMaxA.y) || (MinMaxB.y > MinMaxA.x && MinMaxB.y < MinMaxA.y))
+            {
+                continue;
+            }
+            return false;
         }
         
         return true;
