@@ -52,8 +52,6 @@ class CollisionManager implements IUpdatable{
         for (int i = 0; i < candidatePairs.size(); ++i){
             RigidBodyPair pair = candidatePairs.get(i);
 
-            println("Test 00");
-
             if (pair == null)
                 continue;
 
