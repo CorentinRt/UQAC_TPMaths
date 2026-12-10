@@ -72,13 +72,13 @@ VectorSlider forceOffsetSlider;
 // ----- Targets ----- //
 //TargetManager targetManager = new TargetManager();
 
+// ----- Chamboule tout ----- //
+ChambouleToutManager chambouleToutManager = new ChambouleToutManager();
+
 // ----- Sounds ------ //
 SoundFile scoreSound;
 SoundFile musicSound;
 SoundFile shootSound;
-
-// TESSSSSST
-RigidBody rbTest = new RigidBody(INFINITE_MASS, new Vector3D(2, -15, -40), new Vector3D(0,0,0), new Quaternion(),  new Vector3D(0,0,0),  new Vector3D(0,0,0), ballDefaultStats.coefStaticFriction, ballDefaultStats.coefCineticFriction);
 
 // ----- Fullscreen ----- //
 static 
@@ -102,16 +102,6 @@ void setup()
   // Init deltaTime 1st frame
   lastFrameUpdate = millis();
 
-  //Test
-  rbTest.SetBox(ballDefaultStats.width * 3, ballDefaultStats.height * 3, ballDefaultStats.depth * 3);
-  rbTest.eulerColor = ballDefaultStats.eulerColor;
-  rbTest.verletColor = ballDefaultStats.verletColor;
-
-  rbTest.rigidBodyColor = ballDefaultStats.drawOldPositionColor;
-  rbTest.angularDamping = ballDefaultStats.angularDamping;
-  inGameRigidBodies.add(rbTest);
-  rbTest.SetPersistent(true);
-  
   // Font
   font = createFont("Calibri Bold", 64, true); // true = anti-aliasing, 64 = max size
   
@@ -156,7 +146,7 @@ void setup()
   float corridorLength = 500;
 
   corridor = new Corridor(0, corridorHeight / 2, 0, corridorWidth, corridorHeight, corridorLength, wallTex, floorTex, ceilTex);
-  //updateManager.Register(corridor);
+  updateManager.Register(corridor);
 
   //Sliders
   massOffsetSlider = new VectorSlider(5, height - 650, width / 4, 20, 35, "Mass Offset", color(255, 93, 93), color(255, 170, 170), color(255, 60, 60));
