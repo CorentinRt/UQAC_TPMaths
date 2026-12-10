@@ -103,65 +103,40 @@ class OctreeNode{
     }
 
     void SendColliderToConcernedNodes(RigidBody rigidbody){
-        ArrayList<OctreeNode> concernedNodes = GetConcernedNodes(rigidbody);
+        for (int i = 0; i < children.size(); ++i){
+            OctreeNode child = children.get(i);
 
-        for (int i = 0; i < concernedNodes.size(); ++i){
-            OctreeNode node = concernedNodes.get(i);
-
-            if (node == null)
-                continue;
-
-            node.InsertChild(rigidbody);
+            if (DoesBoundingVolumeIntersectNode(rigidbody, child)){
+                child.InsertChild(rigidbody);
+            }
         }
     }
 
     void ClearChildren(){
-        if (children == null || children.size() <= 0)
-            return;
-
-        for (int i = 0; i < children.size(); ++i){
-            OctreeNode node = children.get(i);
-
-            if (node == null)
-                continue;
-
-            node.ClearChildren();
-        }
-
         rigidbodies.clear();
-        children.clear();
-    }
+        if (children != null){
 
-    ArrayList<OctreeNode> GetConcernedNodes(RigidBody rigidbody){
-        ArrayList<OctreeNode> resultNodes = new ArrayList<OctreeNode>();
+            for (int i = 0; i < children.size(); ++i){
 
-        if (IsLeaf() || rigidbody == null)
-            return resultNodes;
+                if (children.get(i) == null)
+                    continue;
+                    
+                children.get(i).ClearChildren();
+            }
 
-        for (int i = 0; i < children.size(); ++i){
-            OctreeNode currentNode = children.get(i);
-
-            if (DoesBoundingVolumeIntersectNode(rigidbody, currentNode))
-                resultNodes.add(currentNode);
+            children.clear();
         }
-
-        return resultNodes;
     }
 
     boolean DoesBoundingVolumeIntersectNode(RigidBody rb, OctreeNode node){
-        float radius = rb.boundingVolume.radius;
+        float r = rb.boundingVolume.radius;
 
-        Vector3D min = rb.position.Substract(new Vector3D(radius, radius, radius));
+        Vector3D pos = rb.position;
 
-        Vector3D max = rb.position.Add(new Vector3D(radius, radius, radius));
-
-        if (min.x <= node.maxCoordinates.x && max.x >= node.minCoordinates.x 
-            && min.y <= node.maxCoordinates.y && max.y >= node.minCoordinates.y 
-            && min.z <= node.maxCoordinates.z && max.z >= node.minCoordinates.z
-        )
-            return true;
-
-        return false;
+        return (pos.x - r <= node.maxCoordinates.x && pos.x + r >= node.minCoordinates.x &&
+            pos.y - r <= node.maxCoordinates.y && pos.y + r >= node.minCoordinates.y &&
+            pos.z - r <= node.maxCoordinates.z && pos.z + r >= node.minCoordinates.z
+        );
     }
 
     void Draw(){
