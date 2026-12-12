@@ -146,5 +146,8 @@ class Corridor implements IUpdatable
     void ResetPosters()
     {
         placedPosters.clear();
+
+        nextFreeZLeft  = entranceZ - 5;
+        nextFreeZRight = entranceZ - 5;
     }
 }
