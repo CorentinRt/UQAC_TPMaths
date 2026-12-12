@@ -77,22 +77,22 @@ class CollisionManager implements IUpdatable{
             rigidbodyA.NotifyCollision();
             rigidbodyB.NotifyCollision();
 
-            Vector3D velocityA = colliderA.owner.GetLinearVelocity();
-            Vector3D velocityB = colliderB.owner.GetLinearVelocity();
+            Vector3D velocityA = rigidbodyA.GetLinearVelocity();
+            Vector3D velocityB = rigidbodyB.GetLinearVelocity();
             Vector3D relativeVelocity = velocityA.Substract(velocityB);
             
-            Vector3D collisionNormal = (colliderB.owner.position.Substract(colliderA.owner.position)).Normalize();
+            Vector3D collisionNormal = (rigidbodyB.position.Substract(rigidbodyA.position)).Normalize();
 
             CorrectCollidingPosition(colliderA, colliderB, collisionNormal);
                 
-            collisionNormal = (colliderB.owner.position.Substract(colliderA.owner.position)).Normalize();
+            collisionNormal = (rigidbodyB.position.Substract(rigidbodyA.position)).Normalize();
 
             ApplyCollisionImpulse(colliderA, colliderB, velocityA, velocityB, relativeVelocity, collisionNormal, deltaTime);
 
             ApplyAngularImpulse(rigidbodyA, rigidbodyB, relativeVelocity, collisionNormal, deltaTime);
 
-            colliderA.owner.contactNormal = collisionNormal.MultiplyByScalar(-1);
-            colliderB.owner.contactNormal = collisionNormal;
+            rigidbodyA.contactNormal = collisionNormal.MultiplyByScalar(-1);
+            rigidbodyB.contactNormal = collisionNormal;
         }
 
         SolveConstraints(deltaTime);
