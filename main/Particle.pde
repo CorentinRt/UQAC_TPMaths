@@ -287,5 +287,8 @@ class Particle implements IPhysicsEntity, IUpdatable
     return dx*dx + dy*dy + dz*dz <= r*r;
   }
   
+  Vector3D GetGeometricCenter(){
+    return position;
+  }
   
 }

@@ -8,10 +8,8 @@ class SphereCollider {
         this.radius = radius;
         this.owner = owner;
     }
-
     SphereCollider(Particle owner, float radius, boolean isTrigger){
         this(owner, radius);
-
         this.isTrigger = isTrigger;
     }
 
@@ -26,15 +24,16 @@ class SphereCollider {
         stroke(c);
         strokeWeight(0.3f);
         noFill();
-        translate(owner.position.x * pixelsPerMeter, owner.position.y * pixelsPerMeter, owner.position.z * pixelsPerMeter);
+        Vector3D position = owner.GetGeometricCenter();
+        translate(position.x * pixelsPerMeter, position.y * pixelsPerMeter, position.z * pixelsPerMeter);
         sphere(radius * pixelsPerMeter);
         popMatrix(); //Reset translation for futur Draws
     }
 
     boolean Intersects(SphereCollider other)
     {
-        Vector3D center = owner.position;
-        Vector3D otherCenter = other.owner.position;
+        Vector3D center = owner.GetGeometricCenter();
+        Vector3D otherCenter = other.owner.GetGeometricCenter();
         float dx = center.x - otherCenter.x;
         float dy = center.y - otherCenter.y;
         float dz = center.z - otherCenter.z;

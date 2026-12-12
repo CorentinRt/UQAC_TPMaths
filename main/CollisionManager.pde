@@ -89,7 +89,7 @@ class CollisionManager implements IUpdatable{
 
             ApplyCollisionImpulse(colliderA, colliderB, velocityA, velocityB, relativeVelocity, collisionNormal, deltaTime);
 
-            ApplyAngularImpulse(rigidbodyA, rigidbodyB, relativeVelocity, collisionNormal, deltaTime);
+            ApplyAngularImpulse(rigidbodyA, rigidbodyB, relativeVelocity, collisionNormal);
 
             rigidbodyA.contactNormal = collisionNormal.MultiplyByScalar(-1);
             rigidbodyB.contactNormal = collisionNormal;
@@ -237,7 +237,7 @@ class CollisionManager implements IUpdatable{
         }
     }
 
-    void ApplyAngularImpulse(RigidBody rigidbodyA, RigidBody rigidbodyB, Vector3D relativeVelocity, Vector3D collisionNormal, float deltaTime){
+    void ApplyAngularImpulse(RigidBody rigidbodyA, RigidBody rigidbodyB, Vector3D relativeVelocity, Vector3D collisionNormal){
         float magnitude = ComputeMagnitudeImpulsion(rigidbodyA.InverseMass(), rigidbodyB.InverseMass(), relativeVelocity, collisionNormal, coefRestitution);
         Vector3D impulsion = collisionNormal.MultiplyByScalar(magnitude);
 
@@ -249,7 +249,8 @@ class CollisionManager implements IUpdatable{
         if (sumRadius == 0f)
             return;
 
-        Vector3D contactPoint = (rigidbodyA.position.MultiplyByScalar(rigidbodyA.radius).Add(rigidbodyB.position.MultiplyByScalar(rigidbodyB.radius))).MultiplyByScalar(1/(sumRadius));
+        Vector3D contactPoint = (rigidbodyA.position.MultiplyByScalar(rigidbodyA.radius)
+            .Add(rigidbodyB.position.MultiplyByScalar(rigidbodyB.radius))).MultiplyByScalar(1/(sumRadius));
 
         Vector3D rA = contactPoint.Substract(rigidbodyA.position);
         Vector3D rB = contactPoint.Substract(rigidbodyB.position);

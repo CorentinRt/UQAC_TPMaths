@@ -284,11 +284,15 @@ class RigidBody extends Particle
         return ex*ex + ey*ey + ez*ez <= sphereRadius * sphereRadius;
     }
 
+    Vector3D GetGeometricCenter(){
+        Vector3D rotatedMassOffset = Vector3D.MultiplyByMatrix(rotationMatrix, massOffset);
+        return position.Substract(rotatedMassOffset);
+    }
+
     ArrayList<Vector3D> GetVertices(){
         ArrayList<Vector3D> vertices = new ArrayList<Vector3D>();
 
-        Vector3D rotatedMassOffset = Vector3D.MultiplyByMatrix(rotationMatrix, massOffset);
-        Vector3D geometricCenter = position.Substract(rotatedMassOffset);
+        Vector3D geometricCenter = GetGeometricCenter();
         float halfW = this.width * 0.5f;
         float halfH = this.height * 0.5f;
         float halfD = this.depth * 0.5f;
