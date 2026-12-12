@@ -131,7 +131,7 @@ class OctreeNode{
     boolean DoesBoundingVolumeIntersectNode(RigidBody rb, OctreeNode node){
         float r = rb.boundingVolume.radius;
 
-        Vector3D pos = rb.position;
+        Vector3D pos = rb.GetGeometricCenter();
 
         return (pos.x - r <= node.maxCoordinates.x && pos.x + r >= node.minCoordinates.x &&
             pos.y - r <= node.maxCoordinates.y && pos.y + r >= node.minCoordinates.y &&
