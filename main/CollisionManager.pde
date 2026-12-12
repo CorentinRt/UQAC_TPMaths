@@ -244,25 +244,31 @@ class CollisionManager implements IUpdatable{
         Vector3D deltaPA = impulsion;
         Vector3D deltaPB = impulsion.MultiplyByScalar(-1);
 
-        Vector3D contactPoint = (rigidbodyA.position.Add(rigidbodyB.position)).MultiplyByScalar(0.5f);
+        float sumRadius = rigidbodyA.radius + rigidbodyB.radius;
+
+        if (sumRadius == 0f)
+            return;
+
+        Vector3D contactPoint = (rigidbodyA.position.MultiplyByScalar(rigidbodyA.radius).Add(rigidbodyB.position.MultiplyByScalar(rigidbodyB.radius))).MultiplyByScalar(1/(sumRadius));
 
         Vector3D rA = contactPoint.Substract(rigidbodyA.position);
         Vector3D rB = contactPoint.Substract(rigidbodyB.position);
 
+        rA = rA.Normalize();
+        rB = rB.Normalize();
+
         Vector3D deltaLA = rA.Multiply(deltaPA);
         Vector3D deltaLB = rB.Multiply(deltaPB);
-
-        // deltaW = InvJ * deltaL
 
         Vector3D deltaWA = Vector3D.MultiplyByMatrix(Matrix3x3.Invert(rigidbodyA.ComputeInertiaTensor()), deltaLA);
         Vector3D deltaWB = Vector3D.MultiplyByMatrix(Matrix3x3.Invert(rigidbodyB.ComputeInertiaTensor()), deltaLB);
 
         if (rigidbodyA.mass != INFINITE_MASS){
-            rigidbodyA.angularVelocity = rigidbodyA.angularVelocity.Add(deltaWA.MultiplyByScalar(deltaTime));
+            rigidbodyA.angularVelocity = rigidbodyA.angularVelocity.Add(deltaWA);
         }
 
         if (rigidbodyB.mass != INFINITE_MASS){
-            rigidbodyB.angularVelocity = rigidbodyB.angularVelocity.Add(deltaWB.MultiplyByScalar(deltaTime));
+            rigidbodyB.angularVelocity = rigidbodyB.angularVelocity.Add(deltaWB);
         }
     }
 
