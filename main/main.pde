@@ -17,7 +17,7 @@ QuaternionUnitTests QuaternionTests = new QuaternionUnitTests();
 UpdateManager updateManager = new UpdateManager();
 
 // ----- Octree  ----- //
-OctreeCollision octreeCollision = new OctreeCollision(new Vector3D(0, 0, 0), new Vector3D(-50, -50, -50), new Vector3D(50, 50, 50), 10);
+OctreeCollision octreeCollision = new OctreeCollision(new Vector3D(0, 0, 0), new Vector3D(-50, -50, -50), new Vector3D(50, 50, 50), 6);
 
 // ----- Physics ----- //
 PhysicsEngine physicsEngine = new PhysicsEngine();
